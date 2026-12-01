@@ -5,11 +5,12 @@ from pathlib import Path
 
 import pytest
 
+import catalog
 import game
 import plans
 import schedule
-import seed
 import userpage
+from conftest import DEMO_PASSWORD
 from translations import JS_KEYS, PLURALS, TEXTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,9 +21,9 @@ SLOT = re.compile(r"\{(\w+)\}")
 
 def ui_strings():
     found = set()
-    for f in list((ROOT / "templates").rglob("*.html")) + list((ROOT / "templates").rglob("*.txt")):
+    for f in list((ROOT / "src" / "templates").rglob("*.html")) + list((ROOT / "src" / "templates").rglob("*.txt")):
         found |= {m.group(2) for m in TPL_CALL.finditer(f.read_text(encoding="utf-8"))}
-    for f in ROOT.glob("*.py"):
+    for f in list((ROOT / "src").glob("*.py")) + list((ROOT / "seed").glob("*.py")):
         if f.name == "translations.py":
             continue
         for m in PY_CALL.finditer(f.read_text(encoding="utf-8")):
@@ -44,9 +45,9 @@ def data_strings():
     st = userpage.stats_from_rows([], None, (), 0)
     for a in st["ach"] + st["quests"]:
         out |= {a["title"], a["text"]}
-    for name, desc, *_ in seed.CLASS_TYPES:
+    for name, desc, *_ in catalog.CLASS_TYPES:
         out |= {name, desc}
-    for name, desc in seed.HALLS:
+    for name, desc in catalog.HALLS:
         out |= {name, desc}
     for name, _m, _p, tag in plans.PLANS.values():
         out |= {name, tag}
@@ -96,7 +97,7 @@ def test_language_switch(as_client, app):
 def test_language_survives_login(client):
     client.get("/lang/en")
     assert "Log in" in client.get("/login").get_data(as_text=True)
-    client.post("/login", data={"email": "client@kbtu.kz", "password": "Client12345"})
+    client.post("/login", data={"email": "client@kbtu.kz", "password": DEMO_PASSWORD})
     assert "Schedule" in client.get("/").get_data(as_text=True)
 
 
@@ -112,8 +113,8 @@ PAGES = {
     "trainer": ["/", "/trainer", "/profile", "/leaderboard", "/friends", "/messages", "/u/client"],
     "admin": ["/", "/admin", "/profile", "/leaderboard", "/friends", "/messages"],
 }
-ACCOUNTS = {"client": ("client@kbtu.kz", "Client12345"), "trainer": ("trainer@kbtu.kz", "Trainer12345"),
-            "admin": ("admin@kbtu.kz", "Admin12345")}
+ACCOUNTS = {"client": ("client@kbtu.kz", DEMO_PASSWORD), "trainer": ("trainer@kbtu.kz", DEMO_PASSWORD),
+            "admin": ("admin@kbtu.kz", DEMO_PASSWORD)}
 
 
 @pytest.mark.parametrize("lang", ["ru", "kk", "en"])

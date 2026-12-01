@@ -30,13 +30,14 @@
 4. Допиши в `.env` (в папке проекта):
    ```
    TURSO_DATABASE_URL=libsql://fitnessit-логин.turso.io
-   TURSO_AUTH_TOKEN=eyJhbGciOi...очень-длинный-токен
+   TURSO_AUTH_TOKEN=<токен из панели Turso>
    ```
 5. Сначала освежи локальные данные: занятия на ближайшую неделю и демо-студенты с историей и Premium.
-   Временно закомментируй строку `TURSO_DATABASE_URL` в `.env` и выполни:
+   Впиши в `.env` свой пароль для демо-аккаунтов `DEMO_PASSWORD=...` (длинный, никому публично не показывай:
+   с ним заходят в админку). Временно закомментируй строку `TURSO_DATABASE_URL` в `.env` и выполни:
    ```
-   py seed.py --extend
-   py demo_data.py
+   py seed/seed.py --extend
+   py seed/demo_data.py
    ```
    Потом раскомментируй её обратно, проверь подключение и перенеси всё в облако:
    ```
@@ -51,7 +52,7 @@
 - Вернуться на локальный файл: закомментируй `TURSO_DATABASE_URL` в `.env` (`#` в начале строки).
 - Резервная копия облака в файл: `py turso_tool.py pull` (сохраняется в `instance/turso_backup.db`).
 - Расписание продлевается само: при первом открытии за день сайт досоздаёт занятия на 10 дней вперёд.
-  Вручную (если нужно): `py seed.py --extend` при включённом Turso.
+  Вручную (если нужно): `py seed/seed.py --extend` при включённом Turso.
   Это займёт около минуты, потому что каждое занятие отправляется отдельным запросом.
 
 ---
@@ -62,11 +63,11 @@
 
 1. Включи двухэтапную аутентификацию: https://myaccount.google.com/security, раздел *Двухэтапная аутентификация*.
 2. Открой **https://myaccount.google.com/apppasswords**.
-3. Название приложения: `FitnessIT`, нажми **Создать** и скопируй 16 букв (вида `abcd efgh ijkl mnop`).
+3. Название приложения: `FitnessIT`, нажми **Создать** и скопируй 16 букв (4 группы по 4 буквы).
 4. Допиши в `.env`:
    ```   
    MAIL_USERNAME=твой.адрес@gmail.com
-   MAIL_PASSWORD=abcd efgh ijkl mnop
+   MAIL_PASSWORD=<16 букв пароля приложения>
    ```
 5. Запусти сайт и зарегистрируй аккаунт на свою почту `@kbtu.kz`: письмо придёт в течение минуты.
    **Проверь папку «Спам»**: университетская почта часто кладёт туда письма с Gmail.
@@ -96,9 +97,9 @@
    ```
    SECRET_KEY=сюда-длинную-случайную-строку
    TURSO_DATABASE_URL=libsql://fitnessit-логин.turso.io
-   TURSO_AUTH_TOKEN=eyJ...
+   TURSO_AUTH_TOKEN=<токен из панели Turso>
    MAIL_USERNAME=твой.адрес@gmail.com
-   MAIL_PASSWORD=abcd efgh ijkl mnop
+   MAIL_PASSWORD=<16 букв пароля приложения>
    BEHIND_PROXY=1
    COOKIE_SECURE=1
    URL_SCHEME=https
@@ -108,7 +109,8 @@
 5. Вкладка **Web → Add a new web app → Manual configuration → Python 3.10**.
 6. Там же, в разделе **Code**, открой **WSGI configuration file**, удали всё содержимое и вставь
    содержимое файла `pythonanywhere_wsgi.py` из проекта. Замени `<логин>` на свой логин и сохрани.
-7. Раздел **Static files**: URL `/static/`, Directory `/home/ЛОГИН/fitnessit/static`.
+   Код сайта лежит в папке `src/`, WSGI-файл сам добавляет её в путь поиска модулей.
+7. Раздел **Static files**: URL `/static/`, Directory `/home/ЛОГИН/fitnessit/src/static`.
 8. Раздел **Security**: включи **Force HTTPS**.
 9. Нажми зелёную кнопку **Reload** и открой `https://ЛОГИН.pythonanywhere.com`.
 
@@ -133,6 +135,40 @@ cd ~/fitnessit && git pull
 
 Чтобы раздел «Друзья» и чат не были пустыми на показе, у себя на компьютере (с включённым Turso в `.env`):
 ```
-py demo_data.py
+py seed/demo_data.py
 ```
 Команда добавит демо-студентам дружбу, немного переписки и дуэль недели, если их ещё нет.
+
+## Переход на папку src/ (один раз, после слияния PR с новой структурой)
+
+Код сайта переехал в `src/`, демо-данные — в `seed/`. На сервере после `git pull` нужно поменять две
+настройки, иначе сайт не найдёт `app.py` и стили. `.env`, база Turso и `instance/` не меняются.
+Делай всё подряд, без перерывов: между шагами 2 и 5 сайт может отдавать ошибки или открываться без стилей.
+
+1. Открой в браузере две вкладки: **Web** и редактор **WSGI configuration file** (ссылка в разделе *Code*).
+2. **Consoles → Bash:**
+   ```bash
+   cd ~/fitnessit && git pull
+   ```
+   Проверь, что появились папки: `ls ~/fitnessit/src/app.py ~/fitnessit/seed/seed.py`.
+3. **WSGI configuration file:** найди строки
+   ```python
+   if str(PROJECT) not in sys.path:
+       sys.path.insert(0, str(PROJECT))
+   ```
+   и замени их на
+   ```python
+   SRC = PROJECT / "src"                       # код сайта лежит в src/
+   if str(SRC) not in sys.path:
+       sys.path.insert(0, str(SRC))
+   ```
+   Остальное (строка `PROJECT = ...` с твоим логином, `load_dotenv(PROJECT / ".env")`,
+   `from app import app as application`) не трогай. Нажми **Save**.
+4. **Web → Static files:** у строки с URL `/static/` поменяй Directory на `/home/ЛОГИН/fitnessit/src/static`.
+5. **Web → Reload**, открой сайт: вход, расписание, стили на месте.
+
+Если сайт не открылся: **Web → Log files → error log**. Откатиться назад:
+```bash
+cd ~/fitnessit && git reset --hard ORIG_HEAD
+```
+затем верни в WSGI-файле старые две строки, Static files — на `/home/ЛОГИН/fitnessit/static`, и **Reload**.

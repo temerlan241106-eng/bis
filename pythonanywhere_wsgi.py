@@ -8,8 +8,9 @@ import sys
 from pathlib import Path
 
 PROJECT = Path("/home/<логин>/fitnessit")  # папка проекта на PythonAnywhere
-if str(PROJECT) not in sys.path:
-    sys.path.insert(0, str(PROJECT))
+SRC = PROJECT / "src"                       # код сайта лежит в src/
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
 from dotenv import load_dotenv  # noqa: E402
 

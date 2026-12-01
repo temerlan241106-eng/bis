@@ -11,8 +11,10 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 os.chdir(BASE)
+# код сайта — в src/, демо-данные — в seed/
+sys.path[:0] = [str(BASE / "src"), str(BASE / "seed")]
 HOST = "127.0.0.1"
-PORT = int(os.environ.get("PORT", 5000))
+PORT = int(os.environ.get("PORT") or 5000)
 
 
 def ensure_deps():
@@ -50,7 +52,8 @@ def main():
         else:
             print("База: локальный файл instance/fitnessit.db")
         if seed.seed_if_empty(get_db()):
-            print("Добавлены тестовые данные (аккаунты — в README)")
+            print("Добавлены тестовые данные. Аккаунты — в README, пароль — DEMO_PASSWORD из .env "
+                  "(если он пустой, случайный пароль напечатан выше)")
         import mailer
         print("Почта:", mailer.describe())
 

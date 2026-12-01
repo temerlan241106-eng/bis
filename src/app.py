@@ -21,8 +21,9 @@ import userpage
 from extensions import csrf, limiter
 from i18n import _
 
-load_dotenv()
-BASE_DIR = Path(__file__).resolve().parent
+# код лежит в src/, а .env и instance/ (локальная база) — в корне проекта
+ROOT_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT_DIR / ".env")
 
 # Сервер PythonAnywhere живёт по UTC, а расписание и «сегодня» — по времени Алматы (UTC+5).
 # Без этого занятие в 08:00 считалось бы «ещё не начавшимся» до 13:00.
@@ -52,7 +53,7 @@ def create_app(test_config=None):
 
     app.config.update(
         SECRET_KEY=secret,
-        DATABASE=str(BASE_DIR / "instance" / "fitnessit.db"),
+        DATABASE=str(ROOT_DIR / "instance" / "fitnessit.db"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",  # включить за HTTPS
@@ -61,13 +62,14 @@ def create_app(test_config=None):
         # облачная база Turso; пусто — локальный файл SQLite
         TURSO_DATABASE_URL=os.environ.get("TURSO_DATABASE_URL", ""),
         TURSO_AUTH_TOKEN=os.environ.get("TURSO_AUTH_TOKEN", ""),
-        # почта (Gmail: smtp.gmail.com, 587, логин — адрес Gmail, пароль — «пароль приложения»)
-        MAIL_SERVER=os.environ.get("MAIL_SERVER", "smtp.gmail.com"),
-        MAIL_PORT=int(os.environ.get("MAIL_PORT", 587)),
+        # почта (Gmail: smtp.gmail.com, 587, логин — адрес Gmail, пароль — «пароль приложения»).
+        # Пустое значение в .env = значение по умолчанию (как в .env.example).
+        MAIL_SERVER=os.environ.get("MAIL_SERVER") or "smtp.gmail.com",
+        MAIL_PORT=int(os.environ.get("MAIL_PORT") or 587),
         MAIL_USERNAME=os.environ.get("MAIL_USERNAME", ""),
         MAIL_PASSWORD=os.environ.get("MAIL_PASSWORD", "").replace(" ", ""),
-        MAIL_SENDER_NAME=os.environ.get("MAIL_SENDER_NAME", "FitnessIT KBTU"),
-        PREFERRED_URL_SCHEME=os.environ.get("URL_SCHEME", "http"),
+        MAIL_SENDER_NAME=os.environ.get("MAIL_SENDER_NAME") or "FitnessIT KBTU",
+        PREFERRED_URL_SCHEME=os.environ.get("URL_SCHEME") or "http",
     )
 
     if test_config:

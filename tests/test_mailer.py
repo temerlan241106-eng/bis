@@ -41,9 +41,9 @@ def fake_smtp(monkeypatch):
 
 def test_sends_via_gmail(app):
     with app.app_context():
-        assert mailer.deliver(SMTP, "neo@kbtu.kz", "123456 — код", "текст", "<b>html</b>")
+        assert mailer.deliver(SMTP, "neo@kbtu.kz", "482915 — код", "текст", "<b>html</b>")
     msg = FakeSMTP.sent[0]
-    assert msg["To"] == "neo@kbtu.kz" and msg["Subject"] == "123456 — код"
+    assert msg["To"] == "neo@kbtu.kz" and msg["Subject"] == "482915 — код"
     assert "bot@gmail.com" in msg["From"] and "FitnessIT KBTU" in msg["From"]
 
 

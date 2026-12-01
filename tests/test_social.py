@@ -8,7 +8,7 @@ import booking
 import game
 import premium
 import userpage
-from conftest import login
+from conftest import DEMO_PASSWORD, NEW_PASSWORD, login
 from db import get_db
 
 
@@ -57,7 +57,7 @@ def test_schedule_filters_work_on_strict_turso(tmp_path, monkeypatch):
     with app.app_context():
         seed.seed_if_empty(get_db())
     c = app.test_client()
-    login(c, "client@kbtu.kz", "Client12345")
+    login(c, "client@kbtu.kz", DEMO_PASSWORD)
     day = (date.today() + timedelta(days=1)).isoformat()
     for url in ("/", "/?hall=1", f"/?type=1&day={day}", f"/?hall=2&trainer=2&free=1&day={day}", "/friends",
                 "/messages", "/leaderboard?tab=friends", "/profile", "/stats"):
@@ -66,7 +66,7 @@ def test_schedule_filters_work_on_strict_turso(tmp_path, monkeypatch):
 
 # ---------- расписание продлевается само ----------
 def test_schedule_extends_itself_and_respects_cancellations(app, as_client):
-    import seed
+    import catalog
     with app.app_context():
         c = get_db()
         last = c.execute("SELECT MAX(substr(starts_at, 1, 10)) FROM slots").fetchone()[0]
@@ -76,12 +76,12 @@ def test_schedule_extends_itself_and_respects_cancellations(app, as_client):
     with app.app_context():
         c = get_db()
         assert c.execute("SELECT MAX(substr(starts_at, 1, 10)) FROM slots").fetchone()[0] == \
-            (date.today() + timedelta(days=seed.SCHEDULE_DAYS)).isoformat()
+            (date.today() + timedelta(days=catalog.SCHEDULE_DAYS)).isoformat()
         n = c.execute("SELECT COUNT(*) FROM slots").fetchone()[0]
         sid = c.execute("SELECT id FROM slots WHERE substr(starts_at, 1, 10) = ? LIMIT 1", (far,)).fetchone()[0]
         c.execute("UPDATE slots SET status = 'cancelled' WHERE id = ?", (sid,))
-        seed._extended.clear()
-        assert seed.ensure_schedule(c, key="again") == 0  # ничего не дублирует и не воскрешает
+        catalog._extended.clear()
+        assert catalog.ensure_schedule(c, key="again") == 0  # ничего не дублирует и не воскрешает
         assert c.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == n
 
 
@@ -283,7 +283,7 @@ def test_book_redirect_never_leaves_site(app, as_client):
 
 
 def test_login_session_is_remembered(client):
-    r = client.post("/login", data={"email": "client@kbtu.kz", "password": "Client12345"})
+    r = client.post("/login", data={"email": "client@kbtu.kz", "password": DEMO_PASSWORD})
     cookie = r.headers.get("Set-Cookie", "")
     assert "session=" in cookie and "Expires=" in cookie
 
@@ -293,10 +293,10 @@ def test_unverified_login_does_not_spam_codes(app, client):
     from werkzeug.security import generate_password_hash
     with app.app_context():
         get_db().execute("INSERT INTO users (name, email, password_hash, email_verified) VALUES ('Old', 'old@kbtu.kz', ?, 0)",
-                         (generate_password_hash("12345678"),))
+                         (generate_password_hash(NEW_PASSWORD),))
     mailer.outbox.clear()
     for _ in range(3):
-        client.post("/login", data={"email": "old@kbtu.kz", "password": "12345678"})
+        client.post("/login", data={"email": "old@kbtu.kz", "password": NEW_PASSWORD})
     assert len(mailer.outbox) == 1
 
 
@@ -309,7 +309,7 @@ def test_handles_assigned_to_everyone(app):
 
 
 def test_admin_cancel_unknown_slot(client):
-    login(client, "admin@kbtu.kz", "Admin12345")
+    login(client, "admin@kbtu.kz", DEMO_PASSWORD)
     r = client.post("/admin/slots/999999/cancel", follow_redirects=True)
     assert "не найдено" in r.get_data(as_text=True)
 

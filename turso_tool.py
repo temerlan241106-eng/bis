@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 
 BASE = Path(__file__).resolve().parent
 load_dotenv(BASE / ".env")
+sys.path.insert(0, str(BASE / "src"))  # код сайта лежит в src/
 
 import turso  # noqa: E402
 from db import SCHEMA  # noqa: E402
