@@ -23,7 +23,7 @@
 - `db.py` — схема и подключение: локальный SQLite или Turso (если в `.env` задан `TURSO_DATABASE_URL`)
 - `turso.py` — клиент Turso по HTTPS (работает на бесплатном PythonAnywhere)
 - `turso_tool.py` — `check` / `push` (залить локальную базу в облако) / `pull` (резервная копия)
-- `mailer.py`, `templates/email/` — письма через Brevo (HTTPS API) или Gmail SMTP как запасной вариант (без настроек печатаются в консоль)
+- `mailer.py`, `templates/email/` — письма через Gmail SMTP (без настроек печатаются в консоль)
 - `plans.py`, `premium.py` — тарифы Free/Premium, страница тарифов, демо-оплата картой или Kaspi QR
 - `game.py` — уровни по XP, лиги, косметика (титулы, рамки, баннеры, эффекты имени), ежедневный сундук, HUD в шапке
 - `social.py` — друзья (поиск по имени и нику), публичные профили `/u/<ник>`, сообщения, дуэли недели
@@ -94,7 +94,7 @@ SECRET_KEY из окружения · CSRF на всех POST · HttpOnly + Same
 Только для разработки; на сервере смените пароли и удалите демо-студентов.
 
 ## Настройки (.env)
-См. `.env.example`: `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` (облачная база), `BREVO_API_KEY`/`MAIL_FROM` (Brevo), `MAIL_USERNAME`/`MAIL_PASSWORD` (Gmail).
+См. `.env.example`: `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` (облачная база), `MAIL_USERNAME`/`MAIL_PASSWORD` (Gmail).
 В продакшене: `COOKIE_SECURE=1`, `BEHIND_PROXY=1`, `URL_SCHEME=https`.
 
 ## Почта
@@ -102,7 +102,7 @@ SECRET_KEY из окружения · CSRF на всех POST · HttpOnly + Same
 ввода верного кода.** До этого данные лежат в таблице `signup_codes`: пароль хранится хешем, код HMAC-хешем.
 Код живёт 15 минут, на один код даётся 5 попыток, повторно отправить можно раз в 2 минуты.
 Старые неподтверждённые аккаунты при входе тоже получают код. Демо-аккаунты и тренеры уже подтверждены.
-Настройка Gmail описана в DEPLOY.md, шаг 2, Brevo — шаг 2б.
+Настройка Gmail описана в DEPLOY.md, шаг 2.
 
 ## Тема
 Тёмная по умолчанию, светлая — переключатель ☀/🌙 в шапке, выбор запоминается в браузере.
