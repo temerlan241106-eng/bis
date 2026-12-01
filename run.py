@@ -11,6 +11,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 os.chdir(BASE)
+# код сайта — в src/, демо-данные — в seed/
+sys.path[:0] = [str(BASE / "src"), str(BASE / "seed")]
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("PORT", 5000))
 

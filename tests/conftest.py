@@ -8,7 +8,9 @@ import pytest
 os.environ["TURSO_DATABASE_URL"] = ""
 os.environ["TURSO_AUTH_TOKEN"] = ""
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ROOT = Path(__file__).resolve().parent.parent
+# корень (run.py, turso_tool.py), код сайта (src/) и демо-данные (seed/)
+sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(ROOT / "seed")]
 
 from app import create_app  # noqa: E402
 from db import get_db  # noqa: E402

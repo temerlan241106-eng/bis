@@ -20,9 +20,9 @@ SLOT = re.compile(r"\{(\w+)\}")
 
 def ui_strings():
     found = set()
-    for f in list((ROOT / "templates").rglob("*.html")) + list((ROOT / "templates").rglob("*.txt")):
+    for f in list((ROOT / "src" / "templates").rglob("*.html")) + list((ROOT / "src" / "templates").rglob("*.txt")):
         found |= {m.group(2) for m in TPL_CALL.finditer(f.read_text(encoding="utf-8"))}
-    for f in ROOT.glob("*.py"):
+    for f in list((ROOT / "src").glob("*.py")) + list((ROOT / "seed").glob("*.py")):
         if f.name == "translations.py":
             continue
         for m in PY_CALL.finditer(f.read_text(encoding="utf-8")):

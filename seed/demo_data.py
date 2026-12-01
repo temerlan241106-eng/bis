@@ -1,19 +1,24 @@
 """Демо-студенты с историей посещений — чтобы профиль, квесты, рейтинг и друзья выглядели «живыми».
 
-  python demo_data.py            — добавить демо-студентов, их дружбу, переписку и дуэль (если их ещё нет)
-  python demo_data.py --reset    — удалить демо-студентов и создать заново от сегодняшней даты
+  python seed/demo_data.py            — добавить демо-студентов, их дружбу, переписку и дуэль (если их ещё нет)
+  python seed/demo_data.py --reset    — удалить демо-студентов и создать заново от сегодняшней даты
 
 Пароль у всех демо-студентов: Student12345. В тесты не входит (seed.py их не создаёт).
 """
 import random
 import sys
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
-from werkzeug.security import generate_password_hash
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))  # код сайта (db, catalog, app) лежит в src/
 
-import booking
-from db import assign_handles
-from catalog import CLASS_HALL, TRAINER_SKILLS
+from werkzeug.security import generate_password_hash  # noqa: E402
+
+import booking  # noqa: E402
+from catalog import CLASS_HALL, TRAINER_SKILLS  # noqa: E402
+from db import assign_handles  # noqa: E402
 
 PASSWORD = "Student12345"
 

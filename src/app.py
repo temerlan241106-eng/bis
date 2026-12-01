@@ -21,8 +21,9 @@ import userpage
 from extensions import csrf, limiter
 from i18n import _
 
-load_dotenv()
-BASE_DIR = Path(__file__).resolve().parent
+# код лежит в src/, а .env и instance/ (локальная база) — в корне проекта
+ROOT_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT_DIR / ".env")
 
 # Сервер PythonAnywhere живёт по UTC, а расписание и «сегодня» — по времени Алматы (UTC+5).
 # Без этого занятие в 08:00 считалось бы «ещё не начавшимся» до 13:00.
@@ -52,7 +53,7 @@ def create_app(test_config=None):
 
     app.config.update(
         SECRET_KEY=secret,
-        DATABASE=str(BASE_DIR / "instance" / "fitnessit.db"),
+        DATABASE=str(ROOT_DIR / "instance" / "fitnessit.db"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",  # включить за HTTPS

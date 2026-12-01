@@ -2,17 +2,22 @@
 расписание на неделю вперёд.
 
 Запуск вручную:
-  python seed.py           — заполнить пустую базу
-  python seed.py --extend  — добавить залы, тренеров и занятия в уже существующую
-                             базу (записи и аккаунты не трогаются)
+  python seed/seed.py           — заполнить пустую базу
+  python seed/seed.py --extend  — добавить залы, тренеров и занятия в уже существующую
+                                  базу (записи и аккаунты не трогаются)
 """
 import sys
 from datetime import date, timedelta
+from pathlib import Path
 
-from werkzeug.security import generate_password_hash
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))  # код сайта (db, catalog, app) лежит в src/
 
-from catalog import CLASS_HALL, CLASS_TYPES, HALLS, SCHEDULE_DAYS, plan_slots
-from db import assign_handles, batch, batch_chunks, transaction
+from werkzeug.security import generate_password_hash  # noqa: E402
+
+from catalog import CLASS_HALL, CLASS_TYPES, HALLS, SCHEDULE_DAYS, plan_slots  # noqa: E402
+from db import assign_handles, batch, batch_chunks, transaction  # noqa: E402
 
 USERS = [
     ("Админ", "admin@kbtu.kz", "Admin12345", "admin"),
@@ -72,4 +77,4 @@ if __name__ == "__main__":
             print("Залы, тренеры и занятия добавлены")
         else:
             print("Данные добавлены" if seed_if_empty(get_db()) else
-                  "База не пуста — пропуск (для добавления: python seed.py --extend)")
+                  "База не пуста — пропуск (для добавления: python seed/seed.py --extend)")
