@@ -856,10 +856,11 @@ a.lb-row:hover { color: var(--text); background: var(--surface-3); border-color:
 .prem-hero h1 { font-size: clamp(1.8rem, 1.2rem + 3vw, 3.2rem); max-width: 18ch; }
 .prem-hero .sub { max-width: 56ch; font-size: 1.02rem; }
 .sparkles i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 12px #fbbf24; animation: twinkle 2.4s ease-in-out infinite; }
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 30px 0; align-items: stretch; }
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 30px 0; align-items: stretch; }
 .plan { position: relative; display: grid; gap: 12px; align-content: start; padding: 26px 22px; transition: transform .4s var(--ease); transform-style: preserve-3d; }
 .plan:hover { transform: translateY(-6px); }
 .plan .ribbon { position: absolute; top: 16px; right: 16px; }
+.plan .ribbon + .p-tag { padding-right: 92px; } /* подпись не залезает под ленту в узких карточках */
 .plan .p-tag { color: var(--muted); font: 800 .74rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; }
 .plan h3 { font: 650 1.35rem/1.1 var(--display); }
 .plan .price { font: 700 2.2rem/1 var(--display); letter-spacing: -.04em; }
@@ -1132,6 +1133,7 @@ a.lb-row:hover { color: var(--text); background: var(--surface-3); border-color:
   .me-btn .who-mini { display: none; }
   .me-btn { padding: 3px; }
   .admin-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .auth { grid-template-columns: 1fr; }

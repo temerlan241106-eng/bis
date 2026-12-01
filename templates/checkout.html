@@ -57,9 +57,13 @@
   <aside class="card summary">
     <div class="card-head"><h3>{{ _('Заказ') }}</h3><span class="chip solid-gold">👑</span></div>
     <div class="sum-row"><span>Premium · {{ plan.name|tr }}</span><b>{{ plan.price|tenge }}</b></div>
+    {% if plan.short %}
+    <div class="sum-row muted"><span>{{ _('Длительность') }}</span><span>{{ _('24 часа') }}</span></div>
+    {% else %}
     <div class="sum-row muted"><span>{{ _('В месяц') }}</span><span>{{ plan.per_month|tenge }}</span></div>
+    {% endif %}
     {% if plan.save > 0 %}<div class="sum-row good"><span>{{ _('Экономия') }}</span><span>−{{ plan.save }}%</span></div>{% endif %}
-    <div class="sum-row bonus"><span>{{ _('Бонус') }}</span><span>⭐ +50 XP</span></div>
+    {% if bonus %}<div class="sum-row bonus"><span>{{ _('Бонус') }}</span><span>⭐ +{{ bonus }} XP</span></div>{% endif %}
     <hr>
     <div class="sum-row total"><span>{{ _('Итого') }}</span><b>{{ plan.price|tenge }}</b></div>
     <ul class="perk-list" style="margin-top:14px">

@@ -70,6 +70,37 @@ def test_premium_extension_stacks(app):
         assert 118 <= days <= 120  # 30 + 90 дней подряд
 
 
+def test_premium_day_plan(app):
+    u = uid(app, "client@kbtu.kz")
+    with app.app_context():
+        c = get_db()
+        before = datetime.now()
+        sub_id = premium.activate(c, u, "day", "4242")
+        assert plans.is_premium(c, u)
+        until = datetime.strptime(plans.active_until(plans.periods(c, u)), plans.FMT)
+        assert timedelta(hours=23, minutes=58) <= until - before <= timedelta(hours=24, minutes=1)
+        # за дневной тариф бонус XP не начисляется — иначе его легко накрутить
+        assert c.execute("SELECT 1 FROM bonus_xp WHERE kind = ?", (f"premium{sub_id}",)).fetchone() is None
+
+
+def test_premium_day_then_month_stacks(app):
+    u = uid(app, "client@kbtu.kz")
+    with app.app_context():
+        c = get_db()
+        premium.activate(c, u, "day", "4242")
+        premium.activate(c, u, "month", "4242")
+        until = plans.active_until(plans.periods(c, u))
+        hours = (datetime.strptime(until, plans.FMT) - datetime.now()).total_seconds() / 3600
+        assert 31 * 24 - 1 <= hours <= 31 * 24  # 1 + 30 дней подряд
+
+
+def test_fmt_until_shows_time_when_ending_soon():
+    now = datetime(2026, 12, 1, 10, 0)
+    assert plans.fmt_until("2026-12-02 10:00", now) == "02.12.2026 10:00"
+    assert plans.fmt_until("2026-12-31 10:00", now) == "31.12.2026"
+    assert plans.fmt_until(None, now) == ""
+
+
 def test_premium_xp_multiplier():
     rows = [{"starts_at": "2026-01-05 10:00", "ends_at": "2026-01-05 11:00", "class_name": "Йога",
              "trainer_name": "T", "hall_name": "H"}]
@@ -102,7 +133,20 @@ def test_checkout_flow(as_client, app):
     with app.app_context():
         row = get_db().execute("SELECT * FROM subscriptions").fetchone()
         assert row["plan"] == "year" and row["price"] == plans.PLANS["year"][2] and row["card_last4"] == "4242"
-    assert "Premium" in as_client.get(r.headers["Location"]).get_data(as_text=True)
+    page = as_client.get(r.headers["Location"]).get_data(as_text=True)
+    assert "Premium" in page and 'class="gold-text">+50 XP' in page
+
+
+def test_checkout_day_plan(as_client, app):
+    html = as_client.get("/premium").get_data(as_text=True)
+    assert "1 день" in html and "/premium/checkout/day" in html
+    r = as_client.post("/premium/checkout/day", data={"method": "kaspi"})
+    assert r.status_code == 302 and "/premium/success/" in r.headers["Location"]
+    with app.app_context():
+        row = get_db().execute("SELECT * FROM subscriptions").fetchone()
+        assert row["plan"] == "day" and row["price"] == plans.PLANS["day"][2]
+    page = as_client.get(r.headers["Location"]).get_data(as_text=True)
+    assert "1 день" in page and 'class="gold-text">+' not in page
 
 
 def test_checkout_never_stores_full_card(as_client, app):

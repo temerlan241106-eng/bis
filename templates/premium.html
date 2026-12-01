@@ -7,7 +7,7 @@
   <div class="crown-3d" aria-hidden="true">👑</div>
   <span class="kicker">FitnessIT Premium</span>
   <h1>{{ _('Тренируйся без лимитов.') }} <span class="grad-text">{{ _('Качайся в 1.5 раза быстрее.') }}</span></h1>
-  <p class="sub">{{ _('Один тариф, три срока. Чем дольше — тем дешевле месяц.') }}</p>
+  <p class="sub">{{ _('Один тариф, четыре срока: от одного дня до года. Чем дольше — тем выгоднее.') }}</p>
   {% if until %}<span class="chip solid-gold">👑 {{ _('У тебя Premium до {date}. Продление добавится к текущему сроку.', date=until) }}</span>{% endif %}
 </section>
 
@@ -18,7 +18,7 @@
     <span class="p-tag">{{ p.tag|tr }}</span>
     <h3>{{ p.name|tr }}</h3>
     <div class="price">{{ p.price|tenge }}</div>
-    <span class="per">{{ p.per_month|tenge }} / {{ _('месяц') }}</span>
+    <span class="per">{% if p.short %}{{ _('доступ на 24 часа') }}{% else %}{{ p.per_month|tenge }} / {{ _('месяц') }}{% endif %}</span>
     <ul class="perk-list">
       {% for ic, title, hint in perks[:4] %}<li><span class="p-ico">{{ ic }}</span><span>{{ title|tr }}</span></li>{% endfor %}
       <li><span class="p-ico">✨</span><span>{{ _('и ещё {n} преимуществ', n=perks|length - 4) }}</span></li>

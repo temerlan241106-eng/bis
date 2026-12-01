@@ -341,7 +341,7 @@ def profile():
         d = h["data"]
         ctx["s"] = d["stats"]
         ctx["looks"] = game.cosmetics(d["stats"], d["premium"])
-        ctx["sub"] = {"active": d["premium"], "until": plans.fmt_ru(d["premium_until"]),
+        ctx["sub"] = {"active": d["premium"], "until": plans.fmt_until(d["premium_until"]),
                       "had": bool(d["periods"])}
         ctx["cur"] = {"title": g.user["title"] or "", "frame": g.user["frame"] or "none",
                       "banner": g.user["banner"] or "violet", "effect": g.user["effect"] or "none"}

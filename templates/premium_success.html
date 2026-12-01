@@ -6,7 +6,7 @@
   <div class="crown-3d" aria-hidden="true">👑</div>
   <span class="kicker">{{ _('Оплата прошла') }}</span>
   <h1>{{ _('Добро пожаловать в') }} <span class="grad-text">Premium</span></h1>
-  <p class="sub">{{ _('Тариф «{plan}» действует до {date}.', plan=plan.name|tr, date=until) }} <b class="gold-text">+{{ bonus }} XP</b></p>
+  <p class="sub">{{ _('Тариф «{plan}» действует до {date}.', plan=plan.name|tr, date=until) }}{% if bonus %} <b class="gold-text">+{{ bonus }} XP</b>{% endif %}</p>
   <div class="receipt">
     <div><span>{{ _('Тариф') }}</span><b>Premium · {{ plan.name|tr }}</b></div>
     <div><span>{{ _('Сумма') }}</span><b>{{ sub['price']|tenge }}</b></div>

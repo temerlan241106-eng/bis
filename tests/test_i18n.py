@@ -107,7 +107,7 @@ def test_browser_language_is_default(client):
 
 PAGES = {
     "client": ["/", "/my", "/profile", "/leaderboard", "/leaderboard?tab=week", "/leaderboard?tab=friends",
-               "/premium", "/premium/checkout/year", "/friends", "/friends?q=тр", "/friends/search?q=trainer",
+               "/premium", "/premium/checkout/year", "/premium/checkout/day", "/friends", "/friends?q=тр", "/friends/search?q=trainer",
                "/messages", "/messages/trainer", "/u/trainer", "/stats"],
     "trainer": ["/", "/trainer", "/profile", "/leaderboard", "/friends", "/messages", "/u/client"],
     "admin": ["/", "/admin", "/profile", "/leaderboard", "/friends", "/messages"],

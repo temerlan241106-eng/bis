@@ -1,7 +1,7 @@
 """Подписка Premium и демо-оплата. Деньги не списываются, номер карты нигде не сохраняется
 (в базу пишутся только последние 4 цифры для истории платежей)."""
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import (Blueprint, abort, flash, g, redirect, render_template, request,
                    url_for)
@@ -62,18 +62,24 @@ def validate_card(form, now=None):
     return None, number[-4:]
 
 
+def bonus_for(plan):
+    """Бонус XP за оплату. За короткие тарифы (1 день) не даём — иначе XP легко накрутить."""
+    return 0 if plan["short"] else game.PREMIUM_BONUS
+
+
 def activate(conn, user_id, code, last4, now=None):
     """Создаёт период подписки. Продление начинается с конца текущего периода."""
     now = now or datetime.now()
     plan = plans.plan_info(code)
     until = plans.active_until(plans.periods(conn, user_id), now)
     start = datetime.strptime(until, plans.FMT) if until else now
-    end = plans.add_months(start, plan["months"])
+    end = start + timedelta(days=plan["days"])
     cur = conn.execute(
         "INSERT INTO subscriptions (user_id, plan, price, starts_at, ends_at, card_last4) "
         "VALUES (?, ?, ?, ?, ?, ?)",
         (user_id, code, plan["price"], start.strftime(plans.FMT), end.strftime(plans.FMT), last4))
-    game.give_bonus(conn, user_id, f"premium{cur.lastrowid}", game.PREMIUM_BONUS)
+    if bonus_for(plan):
+        game.give_bonus(conn, user_id, f"premium{cur.lastrowid}", bonus_for(plan))
     return cur.lastrowid
 
 
@@ -83,7 +89,7 @@ def pricing():
     h = game.hud()
     return render_template("premium.html", plans_list=plans.all_plans(), perks=plans.PERKS,
                            limit=plans.FREE_WEEKLY_LIMIT, mult=plans.PREMIUM_XP_MULT,
-                           until=plans.fmt_ru(h["premium_until"]) if h else None,
+                           until=plans.fmt_until(h["premium_until"]) if h else None,
                            looks=game.cosmetics(h["data"]["stats"], True) if h else None)
 
 
@@ -108,7 +114,8 @@ def checkout(code):
         else:
             sub_id = activate(get_db(), g.user["id"], code, last4)
             return redirect(url_for("premium.success", sub_id=sub_id))
-    return render_template("checkout.html", plan=plan, form=form, perks=plans.PERKS)
+    return render_template("checkout.html", plan=plan, form=form, perks=plans.PERKS,
+                           bonus=bonus_for(plan))
 
 
 @bp.route("/premium/success/<int:sub_id>")
@@ -118,5 +125,6 @@ def success(sub_id):
                            (sub_id, g.user["id"])).fetchone()
     if sub is None:
         abort(404)
-    return render_template("premium_success.html", sub=sub, plan=plans.plan_info(sub["plan"]),
-                           until=plans.fmt_ru(sub["ends_at"]), bonus=game.PREMIUM_BONUS)
+    plan = plans.plan_info(sub["plan"])
+    return render_template("premium_success.html", sub=sub, plan=plan,
+                           until=plans.fmt_until(sub["ends_at"]), bonus=bonus_for(plan))

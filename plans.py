@@ -1,4 +1,4 @@
-"""Тарифы: Free и Premium (1, 3 или 12 месяцев). Подписка хранится в таблице subscriptions."""
+"""Тарифы: Free и Premium (1 день, 1, 3 или 12 месяцев). Подписка хранится в таблице subscriptions."""
 from datetime import datetime, timedelta
 
 FMT = "%Y-%m-%d %H:%M"
@@ -18,32 +18,31 @@ PERKS = [
     ("🎞️", "Анимированный аватар", "GIF вместо обычного фото профиля"),
     ("👑", "Корона и титулы Premium", "Золотое сияние в рейтинге и у друзей"),
     ("💬", "Золотые сообщения", "Твои сообщения в чате выделяются"),
-    ("⭐", "+50 XP сразу", "Бонус после оплаты"),
+    ("⭐", "+50 XP сразу", "Бонус за оплату от 1 месяца"),
 ]
 
-# код: (название, месяцев, цена в тенге, подпись)
+MONTH_DAYS = 30           # «месяц» тарифа — 30 дней
+
+# код: (название, дней, цена в тенге, подпись)
 PLANS = {
-    "month": ("1 месяц", 1, 2990, "Попробовать"),
-    "quarter": ("3 месяца", 3, 7990, "Семестр"),
-    "year": ("12 месяцев", 12, 24990, "Выгоднее всего"),
+    "day": ("1 день", 1, 290, "Тест-драйв"),
+    "month": ("1 месяц", 30, 2990, "Попробовать"),
+    "quarter": ("3 месяца", 90, 7990, "Семестр"),
+    "year": ("12 месяцев", 360, 24990, "Выгоднее всего"),
 }
 
 
 def plan_info(code):
-    name, months, price, tag = PLANS[code]
-    per_month = round(price / months)
+    name, days, price, tag = PLANS[code]
+    per_month = round(price * MONTH_DAYS / days)
     base = PLANS["month"][2]
     save = round((1 - per_month / base) * 100)
-    return {"code": code, "name": name, "months": months, "price": price, "tag": tag,
-            "per_month": per_month, "save": save}
+    return {"code": code, "name": name, "days": days, "price": price, "tag": tag,
+            "per_month": per_month, "save": save, "short": days < MONTH_DAYS}
 
 
 def all_plans():
     return [plan_info(c) for c in PLANS]
-
-
-def add_months(dt, months):
-    return dt + timedelta(days=30 * months)
 
 
 def periods(conn, user_id):
@@ -80,6 +79,11 @@ def is_premium(conn, user_id, now=None):
         (user_id, now_s, now_s)).fetchone() is not None
 
 
-def fmt_ru(s):
-    """'2026-12-24 15:00' -> '24.12.2026'."""
-    return datetime.strptime(s, FMT).strftime("%d.%m.%Y") if s else ""
+def fmt_until(s, now=None):
+    """Конец Premium: дата, а если осталось меньше 2 суток — дата и время ('24.12.2026 15:00')."""
+    if not s:
+        return ""
+    end = datetime.strptime(s, FMT)
+    if end - (now or datetime.now()) < timedelta(days=2):
+        return end.strftime("%d.%m.%Y %H:%M")
+    return end.strftime("%d.%m.%Y")
