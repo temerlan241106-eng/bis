@@ -13,7 +13,7 @@ from werkzeug.security import generate_password_hash
 
 import booking
 from db import assign_handles
-from seed import CLASS_HALL, TRAINER_SKILLS
+from catalog import CLASS_HALL, TRAINER_SKILLS
 
 PASSWORD = "Student12345"
 
@@ -30,7 +30,7 @@ STUDENTS = [
 CLIENT = ("client@kbtu.kz", ["Йога", "Кардио", "Силовая тренировка"], (8, 19), (1, 2), 2, set())
 
 # время начала занятий берём из ежедневного шаблона, чтобы всё выглядело как настоящее расписание
-from seed import DAY_PLAN  # noqa: E402
+from catalog import DAY_PLAN  # noqa: E402
 
 
 def _fmt(dt):

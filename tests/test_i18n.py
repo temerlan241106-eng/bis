@@ -7,8 +7,8 @@ import pytest
 
 import game
 import plans
+import catalog
 import schedule
-import seed
 import userpage
 from translations import JS_KEYS, PLURALS, TEXTS
 
@@ -44,9 +44,9 @@ def data_strings():
     st = userpage.stats_from_rows([], None, (), 0)
     for a in st["ach"] + st["quests"]:
         out |= {a["title"], a["text"]}
-    for name, desc, *_ in seed.CLASS_TYPES:
+    for name, desc, *_ in catalog.CLASS_TYPES:
         out |= {name, desc}
-    for name, desc in seed.HALLS:
+    for name, desc in catalog.HALLS:
         out |= {name, desc}
     for name, _m, _p, tag in plans.PLANS.values():
         out |= {name, tag}

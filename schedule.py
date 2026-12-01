@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta
 from flask import Blueprint, current_app, flash, g, render_template, request, url_for
 
 import booking
-import seed
+import catalog
 from auth import login_required, verified_required
 from db import batch, get_db
 from i18n import _, safe_back
@@ -46,7 +46,7 @@ def _db_key():
 
 def render_schedule():
     conn = get_db()
-    seed.ensure_schedule(conn, key=_db_key())  # расписание само продлевается вперёд
+    catalog.ensure_schedule(conn, key=_db_key())  # расписание само продлевается вперёд
     type_id = request.args.get("type", type=int)
     trainer_id = request.args.get("trainer", type=int)
     hall_id = request.args.get("hall", type=int)

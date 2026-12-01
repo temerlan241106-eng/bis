@@ -66,7 +66,7 @@ def test_schedule_filters_work_on_strict_turso(tmp_path, monkeypatch):
 
 # ---------- расписание продлевается само ----------
 def test_schedule_extends_itself_and_respects_cancellations(app, as_client):
-    import seed
+    import catalog
     with app.app_context():
         c = get_db()
         last = c.execute("SELECT MAX(substr(starts_at, 1, 10)) FROM slots").fetchone()[0]
@@ -76,12 +76,12 @@ def test_schedule_extends_itself_and_respects_cancellations(app, as_client):
     with app.app_context():
         c = get_db()
         assert c.execute("SELECT MAX(substr(starts_at, 1, 10)) FROM slots").fetchone()[0] == \
-            (date.today() + timedelta(days=seed.SCHEDULE_DAYS)).isoformat()
+            (date.today() + timedelta(days=catalog.SCHEDULE_DAYS)).isoformat()
         n = c.execute("SELECT COUNT(*) FROM slots").fetchone()[0]
         sid = c.execute("SELECT id FROM slots WHERE substr(starts_at, 1, 10) = ? LIMIT 1", (far,)).fetchone()[0]
         c.execute("UPDATE slots SET status = 'cancelled' WHERE id = ?", (sid,))
-        seed._extended.clear()
-        assert seed.ensure_schedule(c, key="again") == 0  # ничего не дублирует и не воскрешает
+        catalog._extended.clear()
+        assert catalog.ensure_schedule(c, key="again") == 0  # ничего не дублирует и не воскрешает
         assert c.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == n
 
 
