@@ -68,7 +68,8 @@ You need **Python 3.10+** and **Git**. No accounts or keys are needed to run it 
    python seed/demo_data.py
    ```
    This adds `aigerim.seitova@kbtu.kz` (with Premium), `madiyar.erzhanov@kbtu.kz`, `aliya.nurpeisova@kbtu.kz`,
-   `timur.bekov@kbtu.kz`, `dana.kim@kbtu.kz` and `arsen.zhumabekov@kbtu.kz`, with the same password.
+   `timur.bekov@kbtu.kz`, `dana.kim@kbtu.kz` and `arsen.zhumabekov@kbtu.kz`. Their password is also
+   `DEMO_PASSWORD`; if it is empty, this command prints its own random password.
 6. Run the tests:
    ```bash
    pip install -r requirements-dev.txt
