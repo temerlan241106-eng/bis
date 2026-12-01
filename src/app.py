@@ -62,13 +62,14 @@ def create_app(test_config=None):
         # облачная база Turso; пусто — локальный файл SQLite
         TURSO_DATABASE_URL=os.environ.get("TURSO_DATABASE_URL", ""),
         TURSO_AUTH_TOKEN=os.environ.get("TURSO_AUTH_TOKEN", ""),
-        # почта (Gmail: smtp.gmail.com, 587, логин — адрес Gmail, пароль — «пароль приложения»)
-        MAIL_SERVER=os.environ.get("MAIL_SERVER", "smtp.gmail.com"),
-        MAIL_PORT=int(os.environ.get("MAIL_PORT", 587)),
+        # почта (Gmail: smtp.gmail.com, 587, логин — адрес Gmail, пароль — «пароль приложения»).
+        # Пустое значение в .env = значение по умолчанию (как в .env.example).
+        MAIL_SERVER=os.environ.get("MAIL_SERVER") or "smtp.gmail.com",
+        MAIL_PORT=int(os.environ.get("MAIL_PORT") or 587),
         MAIL_USERNAME=os.environ.get("MAIL_USERNAME", ""),
         MAIL_PASSWORD=os.environ.get("MAIL_PASSWORD", "").replace(" ", ""),
-        MAIL_SENDER_NAME=os.environ.get("MAIL_SENDER_NAME", "FitnessIT KBTU"),
-        PREFERRED_URL_SCHEME=os.environ.get("URL_SCHEME", "http"),
+        MAIL_SENDER_NAME=os.environ.get("MAIL_SENDER_NAME") or "FitnessIT KBTU",
+        PREFERRED_URL_SCHEME=os.environ.get("URL_SCHEME") or "http",
     )
 
     if test_config:

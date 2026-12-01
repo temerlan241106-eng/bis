@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timedelta
 
 import pytest
@@ -40,7 +41,6 @@ def test_register_requires_kbtu_domain(client):
 
 
 def test_register_and_login(client):
-    import re
     import mailer
     mailer.outbox.clear()
     r = client.post("/register", data={"name": "A", "email": "a@kbtu.kz",
@@ -422,3 +422,21 @@ def test_leaderboard_page_and_order(app, as_client):
 
 def test_leaderboard_requires_login(client):
     assert client.get("/leaderboard").status_code == 302
+
+
+# --- .env.example
+def test_env_example_lists_every_variable_and_empty_values_work(monkeypatch):
+    """В .env.example есть каждая переменная, которую читает код, и сайт запускается, если все они пустые."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    listed = set(re.findall(r"^([A-Z_]+)=", (root / ".env.example").read_text(encoding="utf-8"), re.M))
+    used = set()
+    for f in [*(root / "src").glob("*.py"), *(root / "seed").glob("*.py"), root / "run.py"]:
+        used |= set(re.findall(r'environ\.get\("([A-Z_]+)"', f.read_text(encoding="utf-8")))
+    assert used - {"TZ"} <= listed, used - listed
+    for name in listed:
+        monkeypatch.setenv(name, "")
+    from app import create_app
+    app = create_app({"TESTING": True})
+    assert app.config["MAIL_PORT"] == 587 and app.config["MAIL_SERVER"] == "smtp.gmail.com"
+    assert app.config["PREFERRED_URL_SCHEME"] == "http" and app.config["TURSO_DATABASE_URL"] == ""

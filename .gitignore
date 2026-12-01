@@ -1,39 +1,20 @@
-__pycache__/
-*.pyc
-instance/
+# Secrets: never commit
 .env
-.venv/
+
+# Local database and files made by turso_tool.py:
+# instance/fitnessit.db, instance/turso_backup.db, instance/deleted_*.json
+instance/
+*.db
 
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .venv/
 venv/
 
-# Environment
-.env
-
-# Local database
-instance/
-*.db
-
-# IDE
+# IDE and OS
 .vscode/
 .idea/
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-
-# Environment
-.env
-
-# Local database
-instance/
-*.db
-
-# IDE
-.vscode/
-.idea/
+.DS_Store
+Thumbs.db

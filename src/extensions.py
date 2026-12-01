@@ -8,5 +8,5 @@ csrf = CSRFProtect()
 limiter = Limiter(
     get_remote_address,
     default_limits=[],
-    storage_uri=os.environ.get("RATELIMIT_STORAGE_URI", "memory://"),
+    storage_uri=os.environ.get("RATELIMIT_STORAGE_URI") or "memory://",
 )
