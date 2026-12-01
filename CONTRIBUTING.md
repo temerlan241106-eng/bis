@@ -4,15 +4,17 @@
 
 ## 1. Тестовые аккаунты
 
-| Роль | Почта | Пароль |
-|---|---|---|
-| Админ | `admin@kbtu.kz` | `Admin12345` |
-| Студент (Free) | `client@kbtu.kz` | `Client12345` |
-| Студентка с Premium | `aigerim.seitova@kbtu.kz` | `Student12345` |
-| Демо-студенты | `madiyar.erzhanov@kbtu.kz`, `aliya.nurpeisova@kbtu.kz`, `timur.bekov@kbtu.kz`, `dana.kim@kbtu.kz`, `arsen.zhumabekov@kbtu.kz` | `Student12345` |
-| Тренеры | `trainer@kbtu.kz` (Алия), `trainer2@kbtu.kz` … `trainer7@kbtu.kz` | `Trainer12345` |
+| Роль | Почта |
+|---|---|
+| Админ | `admin@kbtu.kz` |
+| Студент (Free) | `client@kbtu.kz` |
+| Студентка с Premium | `aigerim.seitova@kbtu.kz` |
+| Демо-студенты | `madiyar.erzhanov@kbtu.kz`, `aliya.nurpeisova@kbtu.kz`, `timur.bekov@kbtu.kz`, `dana.kim@kbtu.kz`, `arsen.zhumabekov@kbtu.kz` |
+| Тренеры | `trainer@kbtu.kz` (Алия), `trainer2@kbtu.kz` … `trainer7@kbtu.kz` |
 
-Эти пароли публичные (лежат в репозитории). Для показа ок, для настоящих студентов — поменять.
+**Паролей в репозитории нет.** Локально у всех демо-аккаунтов один пароль — `DEMO_PASSWORD` из твоего `.env`.
+Если он пустой, при первом запуске `run.py` придумает случайный пароль и напечатает его в консоль.
+Пароль демо-аккаунтов на живом сайте спроси у kosa999 лично, не пиши его в чаты, коммиты и issues.
 
 ## 2. Запуск у себя
 

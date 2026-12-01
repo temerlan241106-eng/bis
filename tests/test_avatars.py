@@ -2,6 +2,7 @@
 import io
 
 import premium
+from conftest import DEMO_PASSWORD
 from db import get_db
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 2000 + b"\xff\xd9"
@@ -82,7 +83,7 @@ def test_avatar_roundtrip_over_turso(tmp_path, monkeypatch):
     with app.app_context():
         seed.seed_if_empty(get_db())
     c = app.test_client()
-    c.post("/login", data={"email": "client@kbtu.kz", "password": "Client12345"})
+    c.post("/login", data={"email": "client@kbtu.kz", "password": DEMO_PASSWORD})
     assert upload(c, JPEG).status_code == 200
     with app.app_context():
         u = get_db().execute("SELECT id, avatar_v FROM users WHERE email = 'client@kbtu.kz'").fetchone()

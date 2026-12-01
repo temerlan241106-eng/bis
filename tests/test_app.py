@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import pytest
 
 import booking
-from conftest import login
+from conftest import DEMO_PASSWORD, NEW_PASSWORD, login
 from db import get_db
 
 
@@ -35,7 +35,7 @@ def new_client(app, n):
 # --- авторизация (FR-01, FR-02, FR-14)
 def test_register_requires_kbtu_domain(client):
     r = client.post("/register", data={"name": "A", "email": "a@gmail.com",
-                    "password": "12345678", "confirm": "12345678"})
+                    "password": NEW_PASSWORD, "confirm": NEW_PASSWORD})
     assert "kbtu.kz" in r.get_data(as_text=True)
 
 
@@ -44,12 +44,12 @@ def test_register_and_login(client):
     import mailer
     mailer.outbox.clear()
     r = client.post("/register", data={"name": "A", "email": "a@kbtu.kz",
-                    "password": "12345678", "confirm": "12345678"})
+                    "password": NEW_PASSWORD, "confirm": NEW_PASSWORD})
     assert r.status_code == 302 and r.headers["Location"].endswith("/register/confirm")
     code = re.search(r"\b(\d{6})\b", mailer.outbox[-1]["text"]).group(1)
     assert client.post("/register/confirm", data={"code": code}).status_code == 302
     client.post("/logout")
-    assert login(client, "a@kbtu.kz", "12345678").status_code == 302
+    assert login(client, "a@kbtu.kz", NEW_PASSWORD).status_code == 302
 
 
 def test_login_errors_do_not_reveal_which_field(client):
@@ -60,11 +60,11 @@ def test_login_errors_do_not_reveal_which_field(client):
 
 # --- роли (FR-03)
 @pytest.mark.parametrize("email,pwd,url,code", [
-    ("client@kbtu.kz", "Client12345", "/admin", 403),
-    ("client@kbtu.kz", "Client12345", "/trainer", 403),
-    ("trainer@kbtu.kz", "Trainer12345", "/admin", 403),
-    ("admin@kbtu.kz", "Admin12345", "/admin", 200),
-    ("trainer@kbtu.kz", "Trainer12345", "/trainer", 200),
+    ("client@kbtu.kz", DEMO_PASSWORD, "/admin", 403),
+    ("client@kbtu.kz", DEMO_PASSWORD, "/trainer", 403),
+    ("trainer@kbtu.kz", DEMO_PASSWORD, "/admin", 403),
+    ("admin@kbtu.kz", DEMO_PASSWORD, "/admin", 200),
+    ("trainer@kbtu.kz", DEMO_PASSWORD, "/trainer", 200),
 ])
 def test_role_separation(client, email, pwd, url, code):
     login(client, email, pwd)
@@ -198,7 +198,7 @@ def test_db_constraints(app):
 
 # --- админ и тренер (FR-11..FR-13)
 def test_admin_creates_and_cancels_slot(client, app):
-    login(client, "admin@kbtu.kz", "Admin12345")
+    login(client, "admin@kbtu.kz", DEMO_PASSWORD)
     day = (datetime.now() + timedelta(days=20)).strftime("%Y-%m-%d")
     form = {"class_type_id": 1, "trainer_id": uid(app, "trainer@kbtu.kz"),
             "hall_id": hall_id(app, "Студия йоги"), "date": day, "time": "10:00"}
@@ -220,7 +220,7 @@ def test_trainer_sees_attendees(client, app):
             "SELECT id FROM slots WHERE trainer_id = ? ORDER BY starts_at LIMIT 1",
             (uid(app, "trainer@kbtu.kz"),)).fetchone()[0]
         booking.book(get_db(), uid(app, "client@kbtu.kz"), sid)
-    login(client, "trainer@kbtu.kz", "Trainer12345")
+    login(client, "trainer@kbtu.kz", DEMO_PASSWORD)
     assert "client@kbtu.kz" in client.get("/trainer").get_data(as_text=True)
 
 
@@ -262,7 +262,7 @@ def test_filter_by_hall(as_client, app):
 
 
 def test_admin_cannot_double_book_hall(client, app):
-    login(client, "admin@kbtu.kz", "Admin12345")
+    login(client, "admin@kbtu.kz", DEMO_PASSWORD)
     day = (datetime.now() + timedelta(days=20)).strftime("%Y-%m-%d")
     hid = hall_id(app, "Студия йоги")
     form = {"class_type_id": 1, "trainer_id": uid(app, "trainer@kbtu.kz"),
@@ -299,7 +299,7 @@ def test_old_db_gets_hall_column(tmp_path):
 
 
 def test_trainer_sees_only_own_slots(client, app):
-    login(client, "trainer@kbtu.kz", "Trainer12345")
+    login(client, "trainer@kbtu.kz", DEMO_PASSWORD)
     html = client.get("/trainer").get_data(as_text=True)
     assert "Тренер Алия" in html and "Тренер Ерлан" not in html
 
@@ -343,8 +343,8 @@ def test_profile_page_client(as_client):
 
 
 @pytest.mark.parametrize("email,pwd,marker", [
-    ("trainer@kbtu.kz", "Trainer12345", "Твоя специализация"),
-    ("admin@kbtu.kz", "Admin12345", "Пульс зала"),
+    ("trainer@kbtu.kz", DEMO_PASSWORD, "Твоя специализация"),
+    ("admin@kbtu.kz", DEMO_PASSWORD, "Пульс зала"),
 ])
 def test_profile_page_staff(client, email, pwd, marker):
     login(client, email, pwd)

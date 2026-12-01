@@ -3,7 +3,7 @@
   python seed/demo_data.py            — добавить демо-студентов, их дружбу, переписку и дуэль (если их ещё нет)
   python seed/demo_data.py --reset    — удалить демо-студентов и создать заново от сегодняшней даты
 
-Пароль у всех демо-студентов: Student12345. В тесты не входит (seed.py их не создаёт).
+Пароль — DEMO_PASSWORD из .env, как у остальных демо-аккаунтов (см. seed.py). В тесты не входит.
 """
 import random
 import sys
@@ -19,8 +19,7 @@ from werkzeug.security import generate_password_hash  # noqa: E402
 import booking  # noqa: E402
 from catalog import CLASS_HALL, TRAINER_SKILLS  # noqa: E402
 from db import assign_handles  # noqa: E402
-
-PASSWORD = "Student12345"
+from seed import demo_password  # noqa: E402
 
 # (имя, email, занятия, часы начала (от, до), занятий в неделю, сколько недель назад начал, пропускаемые недели назад)
 STUDENTS = [
@@ -136,7 +135,7 @@ def add_demo(conn, seed_value=2026):
         return 0
     rnd = random.Random(seed_value)
     types = {r["name"]: r for r in conn.execute("SELECT * FROM class_types")}
-    pwd = generate_password_hash(PASSWORD)
+    pwd = generate_password_hash(demo_password())
     # создаём «раньше» в аккаунтах, чтобы «с нами с …» выглядело правдоподобно
     for name, email, classes, hours, per_week, weeks_back, skip in STUDENTS:
         since = _fmt(datetime.now() - timedelta(days=7 * weeks_back + 3))
@@ -207,6 +206,10 @@ def add_social(conn):
 
 
 if __name__ == "__main__":
+    try:
+        sys.stdout.reconfigure(errors="replace")  # кириллица в консоли Windows
+    except (AttributeError, ValueError):
+        pass
     from app import app
     from db import get_db
     with app.app_context():

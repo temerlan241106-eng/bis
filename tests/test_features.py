@@ -10,7 +10,7 @@ import game
 import mailer
 import plans
 import premium
-from conftest import login
+from conftest import DEMO_PASSWORD, NEW_PASSWORD, login
 from db import get_db
 
 
@@ -165,7 +165,7 @@ def _code():
 def _register(client, email="neo@kbtu.kz"):
     mailer.outbox.clear()
     return client.post("/register", data={"name": "Neo", "email": email,
-                                          "password": "12345678", "confirm": "12345678"})
+                                          "password": NEW_PASSWORD, "confirm": NEW_PASSWORD})
 
 
 def test_account_created_only_after_code(client, app):
@@ -173,7 +173,7 @@ def test_account_created_only_after_code(client, app):
     assert mailer.outbox and mailer.outbox[-1]["to"] == "neo@kbtu.kz"
     with app.app_context():
         assert get_db().execute("SELECT 1 FROM users WHERE email='neo@kbtu.kz'").fetchone() is None
-    assert login(client, "neo@kbtu.kz", "12345678").status_code == 200  # входа ещё нет
+    assert login(client, "neo@kbtu.kz", NEW_PASSWORD).status_code == 200  # входа ещё нет
     r = client.post("/register/confirm", data={"code": _code()})
     assert r.status_code == 302
     with app.app_context():
@@ -236,9 +236,9 @@ def test_legacy_unverified_user_must_enter_code(client, app):
     from werkzeug.security import generate_password_hash
     with app.app_context():
         get_db().execute("INSERT INTO users (name, email, password_hash) VALUES ('Old', 'old@kbtu.kz', ?)",
-                         (generate_password_hash("12345678"),))
+                         (generate_password_hash(NEW_PASSWORD),))
     mailer.outbox.clear()
-    r = login(client, "old@kbtu.kz", "12345678")
+    r = login(client, "old@kbtu.kz", NEW_PASSWORD)
     assert r.headers["Location"].endswith("/register/confirm")
     assert client.get("/profile").status_code == 302  # не залогинен
     client.post("/register/confirm", data={"code": _code()})
@@ -359,7 +359,28 @@ def test_turso_client_runs_booking(tmp_path, monkeypatch):
         import sqlite3
         with pytest.raises(sqlite3.IntegrityError):
             c.execute("INSERT INTO bookings (user_id, slot_id) VALUES (?, ?)", (u["id"], sid))
-    login(app.test_client(), "client@kbtu.kz", "Client12345")
+    login(app.test_client(), "client@kbtu.kz", DEMO_PASSWORD)
+
+
+def test_seed_takes_demo_password_from_env_or_prints_random(tmp_path, monkeypatch, capsys):
+    import os
+
+    import seed
+    from app import create_app
+    monkeypatch.setenv("DEMO_PASSWORD", "")
+    app = create_app({"DATABASE": str(tmp_path / "s.db"), "TESTING": True, "WTF_CSRF_ENABLED": False,
+                      "RATELIMIT_ENABLED": False, "TURSO_DATABASE_URL": ""})
+    with app.app_context():
+        assert seed.seed_if_empty(get_db())
+    pwd = os.environ["DEMO_PASSWORD"]
+    assert len(pwd) >= 10 and pwd in capsys.readouterr().out  # случайный пароль напечатан
+    assert login(app.test_client(), "admin@kbtu.kz", pwd).status_code == 302
+    # повторный запуск с другим DEMO_PASSWORD не меняет пароли уже существующих аккаунтов
+    monkeypatch.setenv("DEMO_PASSWORD", "another-demo-pass")
+    with app.app_context():
+        seed.seed(get_db())
+    assert login(app.test_client(), "admin@kbtu.kz", pwd).status_code == 302
+    assert login(app.test_client(), "admin@kbtu.kz", "another-demo-pass").status_code == 200
 
 
 def test_turso_tool_delete_user(tmp_path, monkeypatch):

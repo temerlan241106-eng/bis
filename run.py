@@ -52,7 +52,8 @@ def main():
         else:
             print("База: локальный файл instance/fitnessit.db")
         if seed.seed_if_empty(get_db()):
-            print("Добавлены тестовые данные (аккаунты — в README)")
+            print("Добавлены тестовые данные. Аккаунты — в README, пароль — DEMO_PASSWORD из .env "
+                  "(если он пустой, случайный пароль напечатан выше)")
         import mailer
         print("Почта:", mailer.describe())
 
