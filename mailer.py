@@ -1,19 +1,11 @@
-"""Отправка писем.
-
-Порядок: Brevo (HTTPS API, если задан BREVO_API_KEY) → SMTP (по умолчанию Gmail).
-Если Brevo не принял письмо, пробуем SMTP. Без настроек письмо печатается в консоль.
-Brevo работает по HTTPS, поэтому подходит для бесплатного PythonAnywhere (api.brevo.com в белом списке).
-"""
+"""Отправка писем через Gmail SMTP. Без настроек письмо печатается в консоль."""
 import smtplib
 import ssl
 import sys
 from email.message import EmailMessage
 from email.utils import formataddr
 
-import requests
 from flask import current_app, render_template
-
-BREVO_URL = "https://api.brevo.com/v3/smtp/email"
 
 outbox = []  # в тестах сюда складываются «отправленные» письма
 
@@ -26,35 +18,17 @@ def _safe_stdout():
         pass
 
 
-def _sender(cfg):
-    """Адрес отправителя: MAIL_FROM (подтверждённый в Brevo), иначе логин SMTP."""
-    return cfg.get("MAIL_FROM") or cfg.get("MAIL_USERNAME")
-
-
-def _brevo_ready(cfg):
-    return bool(cfg.get("BREVO_API_KEY") and _sender(cfg))
-
-
-def _smtp_ready(cfg):
+def configured():
+    cfg = current_app.config
     return bool(cfg.get("MAIL_USERNAME") and cfg.get("MAIL_PASSWORD"))
 
 
-def configured():
-    cfg = current_app.config
-    return _brevo_ready(cfg) or _smtp_ready(cfg)
-
-
 def describe():
-    """Для консоли при запуске: какими способами уходят письма."""
+    """Для консоли при запуске: куда уходят письма."""
     cfg = current_app.config
-    ways = []
-    if _brevo_ready(cfg):
-        ways.append(f"Brevo ({_sender(cfg)})")
-    if _smtp_ready(cfg):
-        ways.append(f"SMTP {cfg.get('MAIL_SERVER')} ({cfg['MAIL_USERNAME']})")
-    if not ways:
+    if not configured():
         return "не настроена — письма печатаются здесь, в консоли"
-    return ", запасной: ".join(ways)
+    return f"Gmail ({cfg['MAIL_USERNAME']})"
 
 
 def send(to, subject, template, **ctx):
@@ -70,7 +44,7 @@ def send(to, subject, template, **ctx):
     if not configured():
         _safe_stdout()
         print("\n" + "=" * 60)
-        print(f"✉  Почта не настроена (BREVO_API_KEY или MAIL_USERNAME/MAIL_PASSWORD в .env). Письмо для {to}:")
+        print(f"✉  Почта не настроена (MAIL_USERNAME/MAIL_PASSWORD в .env). Письмо для {to}:")
         print(f"   {subject}\n{text}")
         print("=" * 60 + "\n")
         return False
@@ -79,36 +53,13 @@ def send(to, subject, template, **ctx):
 
 
 def deliver(cfg, to, subject, text, html):
-    """Пробует Brevo, при ошибке — SMTP. True, если письмо принял хотя бы один способ."""
-    if _brevo_ready(cfg):
-        try:
-            _send_brevo(cfg, to, subject, text, html)
-            return True
-        except (requests.RequestException, RuntimeError) as e:
-            current_app.logger.error("Не удалось отправить письмо на %s через Brevo: %s", to, e)
-    if _smtp_ready(cfg):
-        try:
-            _send_smtp(cfg, to, subject, text, html)
-            return True
-        except (smtplib.SMTPException, OSError) as e:
-            current_app.logger.error("Не удалось отправить письмо на %s через SMTP: %s", to, e)
-    return False
-
-
-def _send_brevo(cfg, to, subject, text, html):
-    r = requests.post(
-        BREVO_URL, timeout=20,
-        headers={"api-key": cfg["BREVO_API_KEY"], "accept": "application/json"},
-        json={
-            "sender": {"name": cfg.get("MAIL_SENDER_NAME") or "FitnessIT KBTU", "email": _sender(cfg)},
-            "to": [{"email": to}],
-            "subject": subject,
-            "textContent": text,
-            "htmlContent": html,
-        },
-    )
-    if r.status_code >= 300:
-        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+    """Отправляет через SMTP. True, если сервер принял письмо; при ошибке пишет причину в лог."""
+    try:
+        _send_smtp(cfg, to, subject, text, html)
+        return True
+    except (smtplib.SMTPException, OSError) as e:
+        current_app.logger.error("Не удалось отправить письмо на %s: %s", to, e)
+        return False
 
 
 def _send_smtp(cfg, to, subject, text, html):
