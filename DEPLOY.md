@@ -30,7 +30,7 @@
 4. Допиши в `.env` (в папке проекта):
    ```
    TURSO_DATABASE_URL=libsql://fitnessit-логин.turso.io
-   TURSO_AUTH_TOKEN=eyJhbGciOi...очень-длинный-токен
+   TURSO_AUTH_TOKEN=<токен из панели Turso>
    ```
 5. Сначала освежи локальные данные: занятия на ближайшую неделю и демо-студенты с историей и Premium.
    Впиши в `.env` свой пароль для демо-аккаунтов `DEMO_PASSWORD=...` (длинный, никому публично не показывай:
@@ -97,7 +97,7 @@
    ```
    SECRET_KEY=сюда-длинную-случайную-строку
    TURSO_DATABASE_URL=libsql://fitnessit-логин.turso.io
-   TURSO_AUTH_TOKEN=eyJ...
+   TURSO_AUTH_TOKEN=<токен из панели Turso>
    MAIL_USERNAME=твой.адрес@gmail.com
    MAIL_PASSWORD=<16 букв пароля приложения>
    BEHIND_PROXY=1
